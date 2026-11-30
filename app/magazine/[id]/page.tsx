@@ -309,8 +309,8 @@ export default async function MagazineArticlePage({ params }: Props) {
       {/* Hero image */}
       <div className="max-w-5xl mx-auto px-4">
         <div
-          className="relative w-full overflow-hidden rounded-2xl"
-          style={{ height: "480px", border: "1px solid rgba(232,160,32,0.2)" }}
+          className="relative w-full aspect-video overflow-hidden rounded-2xl"
+          style={{ border: "1px solid rgba(232,160,32,0.2)" }}
         >
           <Image
             src={article.image || FALLBACK_IMAGE}
