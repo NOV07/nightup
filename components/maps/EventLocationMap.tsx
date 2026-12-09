@@ -21,6 +21,8 @@ export default function EventLocationMap({ lat, lng, name }: { lat: number; lng:
 
   return (
     <div data-testid="event-location" style={{ marginTop: 20 }}>
+      {/* Event page only: a tighter pin shadow so it reads as a crisp dot (the /map pin is unchanged). */}
+      <style>{`[data-testid="event-location"] .nightup-public-map .nm-pin-dot { box-shadow: 0 1px 2px rgba(0,0,0,0.5); }`}</style>
       <div style={{ position: 'relative', height: 200, borderRadius: 14, overflow: 'hidden', border: '1px solid rgba(255,255,255,0.1)', backgroundColor: '#12121F' }}>
         <PublicMap points={points} selectedId={null} onSelect={() => {}} ariaLabel={t('event_location_map_aria')} />
       </div>

@@ -49,7 +49,7 @@ export default async function EventPage({ params }: Props) {
 
   const { data: event, error: eventError } = await supabase
     .from('events')
-    .select('id, title, image_url, has_copyright_restriction, crop_x, crop_y, crop_width, crop_height, date, time, venue, city, genre, description, ticket_url, lineup, contributors, price, currency, profile_id, editorial_owner_name, instagram, facebook, tiktok, website, gallery, dress_code, age_restriction_level, going_count, interested_count, lat, lng')
+    .select('id, title, image_url, has_copyright_restriction, crop_x, crop_y, crop_width, crop_height, date, time, venue, city, genre, description, ticket_url, lineup, contributors, price, currency, profile_id, editorial_owner_name, instagram, facebook, tiktok, website, gallery, dress_code, age_restriction_level, going_count, interested_count, lat, lng, spot_id')
     .eq('id', id)
     .eq('status', 'approved')
     .single()
@@ -124,6 +124,19 @@ export default async function EventPage({ params }: Props) {
       .eq('is_published', true)
       .maybeSingle()
     hostSpot = data ?? null
+  }
+
+  // Venue link: only when the event is tied to a published spot.
+  let venueSlug: string | null = null
+  if (event.spot_id) {
+    const { data, error } = await supabase
+      .from('spots')
+      .select('slug')
+      .eq('id', event.spot_id)
+      .eq('is_published', true)
+      .maybeSingle()
+    logQueryError(`events/${id}`, 'venue spot', error)
+    venueSlug = data?.slug ?? null
   }
 
   // More events from same organizer
@@ -288,7 +301,24 @@ export default async function EventPage({ params }: Props) {
           {event.venue && (
             <div style={{ display: 'flex', alignItems: 'center', gap: 12, fontSize: 14, color: 'rgba(255,255,255,0.7)' }}>
               <span style={{ color: '#E8A020' }}>📍</span>
-              <span>{event.venue}{event.city ? `, ${event.city}` : ''}</span>
+              {venueSlug ? (
+                <span style={{ display: 'inline-flex', alignItems: 'center', flexWrap: 'wrap', gap: 6 }}>
+                  <Link href={`/spots/${venueSlug}`} style={{
+                    fontSize: 13, padding: '6px 14px', borderRadius: 999,
+                    backgroundColor: 'rgba(232,160,32,0.10)',
+                    color: '#E8A020',
+                    border: '1px solid rgba(232,160,32,0.3)',
+                    textDecoration: 'none',
+                    display: 'inline-flex', alignItems: 'center', gap: 5,
+                  }}>
+                    {event.venue}
+                    <span style={{ fontSize: 11 }}>→</span>
+                  </Link>
+                  {event.city ? <span>{event.city}</span> : null}
+                </span>
+              ) : (
+                <span>{event.venue}{event.city ? `, ${event.city}` : ''}</span>
+              )}
             </div>
           )}
           <div style={{ display: 'flex', alignItems: 'center', gap: 12, fontSize: 14, color: 'rgba(255,255,255,0.7)' }}>

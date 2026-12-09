@@ -124,7 +124,8 @@ export default function EventActions({ eventId, goingCount, interestedCount }: P
   }
 
   const pillStyle = (active: boolean): CSSProperties => ({
-    flex: 1,
+    flex: "1 1 0",
+    minWidth: 0,
     height: 46,
     borderRadius: 12,
     fontSize: 14,
@@ -147,7 +148,7 @@ export default function EventActions({ eventId, goingCount, interestedCount }: P
   return (
     <div style={{ marginBottom: 32 }}>
       {!isOwn && (
-        <div style={{ display: "flex", gap: 8 }}>
+        <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
           <button
             type="button"
             onClick={toggleSave}
